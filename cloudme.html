@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudMe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FB;
+    --bg-card:#FFFFFF;
+    --text-primary:#16191D;
+    --text-secondary:#5B6472;
+    --accent:#2F80ED;
+    --accent-dark:#1C64D1;
+    --glow:#BFE3FF;
+    --success:#2BB673;
+    --danger:#E6484D;
+    --border:#E3E8EF;
+    --radius:16px;
+    --font-display:'Fredoka', sans-serif;
+    --font-body:'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);font-family:var(--font-body);color:var(--text-primary);}
+  button,input,textarea{font-family:var(--font-body);}
+  .app-shell{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;}
+
+  .topbar{position:sticky;top:0;background:rgba(246,248,251,0.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);z-index:5;}
+  .logo{font-family:var(--font-display);font-weight:600;font-size:19px;display:flex;align-items:center;gap:6px;}
+  .navgroup{display:flex;gap:4px;}
+  .navbtn{background:none;border:none;font-weight:600;font-size:13px;color:var(--text-secondary);padding:8px 12px;border-radius:999px;cursor:pointer;}
+  .navbtn.active{color:var(--accent);background:rgba(47,128,237,0.09);}
+  .navbtn:hover{color:var(--accent);}
+  .navbtn:focus-visible, input:focus-visible, .emoji-btn:focus-visible, .auth-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .auth-card{width:100%;max-width:360px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:30px 26px;box-shadow:0 1px 3px rgba(20,30,40,0.05);}
+  .auth-hero{text-align:center;margin-bottom:22px;}
+  .cloud-glow{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 38%, var(--glow), transparent 72%);display:flex;align-items:center;justify-content:center;font-size:38px;}
+  .auth-hero h1{font-family:var(--font-display);font-weight:600;font-size:22px;margin:0;}
+  .auth-hero p{font-size:13px;color:var(--text-secondary);margin:6px 0 0;}
+  .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:18px;}
+  .auth-tab{flex:1;text-align:center;padding:10px 0;font-weight:600;font-size:14px;color:var(--text-secondary);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;}
+  .auth-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-mono);}
+  .field input,.field textarea{font-size:15px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;outline:none;background:#fff;color:var(--text-primary);width:100%;}
+  .field textarea{resize:none;font-family:var(--font-body);}
+  .btn-primary{width:100%;background:var(--accent);color:#fff;border:none;padding:12px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-primary:disabled{opacity:.55;cursor:default;}
+  .error-text{color:var(--danger);font-size:13px;margin-top:2px;margin-bottom:10px;}
+  .hint-text{color:var(--text-secondary);font-size:12px;margin-top:14px;text-align:center;line-height:1.5;}
+
+  .search-bar{padding:12px 18px 4px;}
+  .search-bar input{width:100%;padding:10px 14px;border-radius:999px;border:1px solid var(--border);font-size:14px;background:#fff;}
+  .directory-list{padding:10px 16px 28px;display:flex;flex-direction:column;gap:10px;}
+  .profile-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;gap:14px;align-items:flex-start;}
+  .profile-card.me{border-color:var(--accent);background:rgba(47,128,237,0.045);}
+  .avatar-wrap{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 35%, var(--glow), transparent 75%);display:flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0;}
+  .profile-info{flex:1;min-width:0;}
+  .profile-name-row{display:flex;align-items:center;gap:6px;}
+  .profile-name{font-weight:600;font-size:15px;}
+  .you-tag{font-family:var(--font-mono);font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:1px 5px;text-transform:uppercase;}
+  .profile-status{font-size:14px;color:var(--text-primary);margin-top:3px;word-wrap:break-word;white-space:pre-wrap;}
+  .profile-status.empty{color:var(--text-secondary);font-style:italic;}
+  .profile-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-top:7px;text-transform:uppercase;letter-spacing:.03em;}
+
+  .panel{padding:20px 18px 32px;}
+  .panel h2{font-family:var(--font-display);font-size:18px;font-weight:600;margin:0 0 16px;}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-bottom:18px;}
+  .emoji-btn{font-size:21px;background:#fff;border:1px solid var(--border);border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .emoji-btn.selected{border-color:var(--accent);background:radial-gradient(circle at 50% 38%, var(--glow), #fff 72%);box-shadow:0 0 0 2px rgba(47,128,237,0.18);}
+  .char-count{font-size:11px;color:var(--text-secondary);text-align:right;font-family:var(--font-mono);margin-top:4px;}
+  .save-msg{font-size:13px;color:var(--success);text-align:center;margin-top:10px;}
+
+  .empty-state,.loading-state{padding:40px 24px;text-align:center;color:var(--text-secondary);font-size:14px;}
+  .refresh-link{background:none;border:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:0;}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ---------- constants ----------
+const EMOJIS = ['😀','😎','🤓','🥳','🙂','😺','🐶','🦊','🐼','🐸','🐙','🦄','🐝','🐢','🦖','🐨',
+                 '🌵','🌸','🌻','🍕','🍩','🍉','⚡','🔥','🌊','🌙','⭐','🌈','☁️','🪐','🦋','🍄',
+                 '🎮','🎧','📚','🎨','🚀','🛸','🤖','👾','🎲','🎯','🧩','🎸','⚽','🏆','💡','🔮'];
+
+// ---------- state ----------
+let state = {
+  view: 'auth',          // auth | directory | profile
+  authMode: 'login',
+  currentEmail: null,
+  currentProfile: null,
+  directory: [],
+  directoryLoaded: false,
+  busy: false,
+  errorMsg: '',
+  saveMsg: '',
+  search: ''
+};
+
+let authDraft = { email:'', password:'', confirm:'', displayName:'' };
+let profileDraft = { displayName:'', status:'' };
+let selectedEmoji = '☁️';
+
+// ---------- helpers ----------
+function escapeHtml(str){
+  return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function sha256(text){
+  const enc = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function timeAgo(ts){
+  if(!ts) return '';
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff/60000);
+  if(m < 1) return 'только что';
+  if(m < 60) return `${m} мин назад`;
+  const h = Math.floor(m/60);
+  if(h < 24) return `${h} ч назад`;
+  const d = Math.floor(h/24);
+  return `${d} дн назад`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.view === 'auth'){
+    app.innerHTML = renderAuth();
+  } else {
+    app.innerHTML = `<div class="app-shell">${renderTopbar()}${state.view === 'directory' ? renderDirectory() : renderProfileEdit()}</div>`;
+  }
+}
+
+// ---------- render: topbar ----------
+function renderTopbar(){
+  return `
+    <div class="topbar">
+      <div class="logo"><span>☁️</span>CloudMe</div>
+      <div class="navgroup">
+        <button class="navbtn ${state.view==='directory'?'active':''}" data-action="nav-directory">Моя сеть</button>
+        <button class="navbtn ${state.view==='profile'?'active':''}" data-action="nav-profile">Профиль</button>
+        <button class="navbtn" data-action="logout">Выйти</button>
+      </div>
+    </div>`;
+}
+
+// ---------- render: auth ----------
+function renderAuth(){
+  const isLogin = state.authMode === 'login';
+  return `
+  <div class="app-shell">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-hero">
+          <div class="cloud-glow">☁️</div>
+          <h1>CloudMe</h1>
+          <p>Маленькая сеть для своих</p>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab ${isLogin?'active':''}" data-action="set-auth-mode" data-mode="login">Войти</button>
+          <button class="auth-tab ${!isLogin?'active':''}" data-action="set-auth-mode" data-mode="register">Создать аккаунт</button>
+        </div>
+        <form data-form="auth">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" value="${escapeHtml(authDraft.email)}" placeholder="you@example.com" required>
+          </div>
+          ${!isLogin ? `
+          <div class="field">
+            <label>Имя</label>
+            <input type="text" name="displayName" value="${escapeHtml(authDraft.displayName)}" placeholder="Как тебя называть друзьям" maxlength="30" required>
+          </div>` : ''}
+          <div class="field">
+            <label>Пароль</label>
+            <input type="password" name="password" value="${escapeHtml(authDraft.password)}" placeholder="${isLogin?'Твой пароль':'Минимум 6 символов'}" required>
+          </div>
+          ${!isLogin ? `
+          <div class="field">
+            <label>Повтори пароль</label>
+            <input type="password" name="confirm" value="${escapeHtml(authDraft.confirm)}" required>
+          </div>` : ''}
+          ${state.errorMsg ? `<div class="error-text">${escapeHtml(state.errorMsg)}</div>` : ''}
+          <button type="submit" class="btn-primary" ${state.busy?'disabled':''}>${state.busy ? 'Подождите…' : (isLogin ? 'Войти' : 'Создать аккаунт')}</button>
+        </form>
+        <p class="hint-text">Эта сеть общая для всех, у кого есть ссылка на это приложение — друзья увидят профили и статусы друг друга.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- render: directory ----------
+function renderDirectory(){
+  const q = state.search.trim().toLowerCase();
+  const list = state.directory.filter(p => !q || (p.displayName||'').toLowerCase().includes(q));
+
+  let body;
+  if(state.busy && !state.directoryLoaded){
+    body = `<div class="loading-state">Загружаем сеть…</div>`;
+  } else if(state.errorMsg){
+    body = `<div class="empty-state">${escapeHtml(state.errorMsg)}<br><br><button class="refresh-link" data-action="reload-directory">Попробовать снова</button></div>`;
+  } else if(list.length === 0){
+    body = `<div class="empty-state">Никого не нашли. ${q ? 'Попробуй другой поиск.' : 'Позови друзей в CloudMe!'}</div>`;
+  } else {
+    body = `<div class="directory-list">${list.map(p => renderProfileCard(p)).join('')}</div>`;
+  }
+
+  return `
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Поиск по имени" value="${escapeHtml(state.search)}">
+    </div>
+    ${body}
+  `;
+}
+
+function renderProfileCard(p){
+  const isMe = p.email === state.currentEmail;
+  return `
+    <div class="profile-card ${isMe?'me':''}">
+      <div class="avatar-wrap">${p.avatarEmoji || '☁️'}</div>
+      <div class="profile-info">
+        <div class="profile-name-row">
+          <span class="profile-name">${escapeHtml(p.displayName || p.email)}</span>
+          ${isMe ? '<span class="you-tag">ты</span>' : ''}
+        </div>
+        <div class="profile-status ${!p.status ? 'empty':''}">${p.status ? escapeHtml(p.status) : 'Пока без статуса'}</div>
+        <div class="profile-meta">обновлено ${timeAgo(p.updatedAt)}</div>
+      </div>
+    </div>`;
+}
+
+// ---------- render: profile edit ----------
+function renderProfileEdit(){
+  return `
+    <div class="panel">
+      <h2>Мой профиль</h2>
+      <form data-form="profile">
+        <label style="font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-mono);">Аватар</label>
+        <div class="emoji-grid">
+          ${EMOJIS.map(e => `<button type="button" class="emoji-btn ${e===selectedEmoji?'selected':''}" data-emoji="${e}">${e}</button>`).join('')}
+        </div>
+        <div class="field">
+          <label>Имя</label>
+          <input type="text" name="displayName" value="${escapeHtml(profileDraft.displayName)}" maxlength="30" required>
+        </div>
+        <div class="field">
+          <label>Статус</label>
+          <textarea name="status" id="statusInput" rows="3" maxlength="140" placeholder="Что у тебя нового?">${escapeHtml(profileDraft.status)}</textarea>
+          <div class="char-count" id="statusCount">${profileDraft.status.length}/140</div>
+        </div>
+        ${state.errorMsg ? `<div class="error-text">${escapeHtml(state.errorMsg)}</div>` : ''}
+        <button type="submit" class="btn-primary" ${state.busy?'disabled':''}>${state.busy ? 'Сохраняем…' : 'Сохранить'}</button>
+        ${state.saveMsg ? `<div class="save-msg">${escapeHtml(state.saveMsg)}</div>` : ''}
+      </form>
+    </div>`;
+}
+
+// ---------- storage actions ----------
+async function loadDirectory(){
+  state.busy = true; state.errorMsg=''; render();
+  try{
+    const listRes = await window.storage.list('users:', true);
+    const keys = (listRes && listRes.keys) || [];
+    const profiles = [];
+    for(const key of keys){
+      try{
+        const r = await window.storage.get(key, true);
+        if(r && r.value) profiles.push(JSON.parse(r.value));
+      }catch(e){ /* skip unreadable entry */ }
+    }
+    profiles.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
+    state.directory = profiles;
+    state.directoryLoaded = true;
+  }catch(e){
+    state.errorMsg = 'Не получилось загрузить сеть. Проверь соединение и попробуй снова.';
+  }
+  state.busy = false; render();
+}
+
+async function handleRegister(email, password, confirm, displayName){
+  state.errorMsg = '';
+  email = (email||'').trim().toLowerCase();
+  displayName = (displayName||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ state.errorMsg='Введи настоящий email.'; render(); return; }
+  if(!displayName){ state.errorMsg='Укажи имя.'; render(); return; }
+  if((password||'').length < 6){ state.errorMsg='Пароль должен быть не короче 6 символов.'; render(); return; }
+  if(password !== confirm){ state.errorMsg='Пароли не совпадают.'; render(); return; }
+
+  state.busy = true; render();
+  const key = 'users:' + email;
+  let exists = true;
+  try{ await window.storage.get(key, true); }catch(e){ exists = false; }
+  if(exists){
+    state.busy = false; state.errorMsg = 'Этот email уже зарегистрирован. Попробуй войти.'; render(); return;
+  }
+  const passwordHash = await sha256(password + '::' + email);
+  const profile = {
+    email, passwordHash,
+    displayName: displayName.slice(0,30),
+    avatarEmoji: '☁️',
+    status: '',
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+  let res;
+  try{ res = await window.storage.set(key, JSON.stringify(profile), true); }catch(e){ res = null; }
+  state.busy = false;
+  if(!res){ state.errorMsg = 'Не получилось создать профиль. Попробуй ещё раз.'; render(); return; }
+
+  state.currentEmail = email;
+  state.currentProfile = profile;
+  state.errorMsg = '';
+  state.view = 'directory';
+  state.directoryLoaded = false;
+  render();
+  loadDirectory();
+}
+
+async function handleLogin(email, password){
+  state.errorMsg = '';
+  email = (email||'').trim().toLowerCase();
+  if(!email || !password){ state.errorMsg = 'Заполни email и пароль.'; render(); return; }
+
+  state.busy = true; render();
+  const key = 'users:' + email;
+  let record = null;
+  try{
+    const r = await window.storage.get(key, true);
+    if(r && r.value) record = JSON.parse(r.value);
+  }catch(e){ record = null; }
+
+  if(!record){
+    state.busy = false; state.errorMsg = 'Аккаунт с таким email не найден.'; render(); return;
+  }
+  const hash = await sha256(password + '::' + email);
+  state.busy = false;
+  if(hash !== record.passwordHash){
+    state.errorMsg = 'Неверный пароль.'; render(); return;
+  }
+  state.currentEmail = email;
+  state.currentProfile = record;
+  state.errorMsg = '';
+  state.view = 'directory';
+  state.directoryLoaded = false;
+  render();
+  loadDirectory();
+}
+
+async function handleSaveProfile(displayName, status){
+  state.errorMsg = ''; state.saveMsg = '';
+  displayName = (displayName||'').trim();
+  if(!displayName){ state.errorMsg = 'Имя не может быть пустым.'; render(); return; }
+
+  state.busy = true; render();
+  const updated = {
+    ...state.currentProfile,
+    displayName: displayName.slice(0,30),
+    status: (status||'').slice(0,140),
+    avatarEmoji: selectedEmoji,
+    updatedAt: Date.now()
+  };
+  let res;
+  try{ res = await window.storage.set('users:' + state.currentEmail, JSON.stringify(updated), true); }catch(e){ res = null; }
+  state.busy = false;
+  if(!res){ state.errorMsg = 'Не получилось сохранить. Попробуй ещё раз.'; render(); return; }
+  state.currentProfile = updated;
+  state.saveMsg = 'Сохранено!';
+  render();
+}
+
+function resetToAuth(){
+  state.view = 'auth';
+  state.currentEmail = null;
+  state.currentProfile = null;
+  state.directory = [];
+  state.directoryLoaded = false;
+  state.errorMsg = '';
+  authDraft = { email:'', password:'', confirm:'', displayName:'' };
+  render();
+}
+
+// ---------- event delegation ----------
+document.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('[data-action]');
+  if(navBtn){
+    const action = navBtn.dataset.action;
+    if(action === 'nav-directory'){
+      state.view = 'directory'; state.errorMsg='';
+      render(); loadDirectory();
+    } else if(action === 'nav-profile'){
+      profileDraft = { displayName: state.currentProfile.displayName, status: state.currentProfile.status };
+      selectedEmoji = state.currentProfile.avatarEmoji;
+      state.view = 'profile'; state.errorMsg=''; state.saveMsg='';
+      render();
+    } else if(action === 'logout'){
+      resetToAuth();
+    } else if(action === 'set-auth-mode'){
+      state.authMode = navBtn.dataset.mode;
+      state.errorMsg = '';
+      render();
+    } else if(action === 'reload-directory'){
+      loadDirectory();
+    }
+    return;
+  }
+  const emojiBtn = e.target.closest('[data-emoji]');
+  if(emojiBtn){
+    selectedEmoji = emojiBtn.dataset.emoji;
+    document.querySelectorAll('[data-emoji]').forEach(b => b.classList.remove('selected'));
+    emojiBtn.classList.add('selected');
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if(e.target.closest('[data-form="auth"]') && e.target.name){
+    authDraft[e.target.name] = e.target.value;
+  }
+  if(e.target.id === 'statusInput'){
+    profileDraft.status = e.target.value;
+    const counter = document.getElementById('statusCount');
+    if(counter) counter.textContent = `${e.target.value.length}/140`;
+  }
+  if(e.target.closest('[data-form="profile"]') && e.target.name === 'displayName'){
+    profileDraft.displayName = e.target.value;
+  }
+  if(e.target.id === 'searchInput'){
+    state.search = e.target.value;
+    const list = document.querySelector('.directory-list, .empty-state');
+    // re-render only the list portion to avoid losing search input focus
+    const container = document.getElementById('app');
+    const wasFocused = document.activeElement === e.target;
+    const cursorPos = e.target.selectionStart;
+    render();
+    if(wasFocused){
+      const newInput = document.getElementById('searchInput');
+      if(newInput){ newInput.focus(); newInput.setSelectionRange(cursorPos, cursorPos); }
+    }
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  if(form.dataset.form === 'auth'){
+    const data = new FormData(form);
+    const email = data.get('email');
+    const password = data.get('password');
+    if(state.authMode === 'login'){
+      handleLogin(email, password);
+    } else {
+      handleRegister(email, password, data.get('confirm'), data.get('displayName'));
+    }
+  } else if(form.dataset.form === 'profile'){
+    const data = new FormData(form);
+    handleSaveProfile(data.get('displayName'), data.get('status'));
+  }
+});
+
+// ---------- init ----------
+render();
+</script>
+</body>
+</html>
